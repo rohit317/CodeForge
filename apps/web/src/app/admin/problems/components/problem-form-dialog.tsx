@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Download, Loader2, Save, Upload } from "lucide-react";
 import { useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -285,7 +286,7 @@ export function ProblemFormDialog({
   };
 
   const form = useForm<ProblemFormData>({
-    resolver: zodResolver(problemFormSchema),
+    resolver: zodResolver(problemFormSchema) as Resolver<ProblemFormData>,
     defaultValues: {
       title: "",
       slug: "",
