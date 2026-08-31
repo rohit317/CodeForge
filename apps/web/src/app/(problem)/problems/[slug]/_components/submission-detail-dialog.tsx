@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 
 import type { SubmissionDetail } from "../types";
 import type { Language } from "~/components/code-editor";
-import { CodeEditor } from "~/components/code-editor";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +14,11 @@ import {
 import { getLanguageLabel } from "~/lib/languages";
 import { cn } from "~/lib/utils";
 import { useTRPC } from "~/trpc/react";
+
+const CodeEditor = dynamic(
+  () => import("~/components/code-editor").then((m) => ({ default: m.CodeEditor })),
+  { ssr: false },
+);
 
 interface SubmissionDetailDialogProps {
   submission: SubmissionDetail | null;

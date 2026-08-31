@@ -13,11 +13,11 @@ import {
   Terminal,
   XCircle,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 
 import type { Language } from "~/components/code-editor";
 import { authClient } from "~/auth/client";
-import { CodeEditor } from "~/components/code-editor";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -44,6 +44,11 @@ import {
   RustLogo,
   TypeScriptLogo,
 } from "./_components/language-logos";
+
+const CodeEditor = dynamic(
+  () => import("~/components/code-editor").then((m) => ({ default: m.CodeEditor })),
+  { ssr: false },
+);
 
 const LANGUAGES: {
   id: Language;
