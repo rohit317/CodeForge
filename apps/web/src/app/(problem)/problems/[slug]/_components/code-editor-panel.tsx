@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { indentRange } from "@codemirror/language";
 import { getCM } from "@replit/codemirror-vim";
 import { Cloud, History, RotateCcw, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 
 import type { Language } from "~/components/code-editor";
-import { CodeEditor } from "~/components/code-editor";
 import { Button } from "~/components/ui/button";
 import {
   Select,
@@ -28,6 +28,11 @@ import { useConfirm } from "~/hooks/use-confirm";
 import { useEditorSettings } from "~/hooks/use-editor-settings";
 import { LANGUAGES } from "~/lib/languages";
 import { cn } from "~/lib/utils";
+
+const CodeEditor = dynamic(
+  () => import("~/components/code-editor").then((m) => ({ default: m.CodeEditor })),
+  { ssr: false },
+);
 
 interface CodeEditorPanelProps {
   code: string;
