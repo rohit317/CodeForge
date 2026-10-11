@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-
 import { createJiti } from "jiti";
 
 const jiti = createJiti(import.meta.url);
@@ -28,16 +27,25 @@ const config = {
 
   /**
    * `@acme/machine-coding-content`'s loader reads problem source files off disk at
-   * runtime, but they aren't import-traced into the standalone build. Trace them in
-   * for the tRPC route that assembles workspaces. The root keeps their `packages/...`
-   * path so they map to `/app/...` at runtime; the include key uses `**` because a
-   * literal `[trpc]` key is parsed as a glob character class and matches nothing.
+   * module-evaluation time (each `problems/<slug>/problem.ts` manifest calls
+   * `loadProblem()` at the top level), so ANY server bundle that imports
+   * `appRouter` — directly or via `~/trpc/server` — tries to read them when its
+   * lambda cold-starts. They aren't import-traced into the build, so trace them
+   * into every route that pulls in the router:
+   *
+   *   - `/api/trpc/**`            assembles workspaces at request time
+   *   - `/problems/**`            RSC prefetch (`~/trpc/server`) — 500s on Vercel without this
+   *   - `/ducklets/**`            OG metadata layout also imports `~/trpc/server`
+   *
+   * The root keeps their `packages/...` path so they map to `/app/...` at
+   * runtime; keys use `**` because literal bracket segments (`[trpc]`,
+   * `[slug]`) are parsed as glob character classes and match nothing.
    */
   outputFileTracingRoot: monorepoRoot,
   outputFileTracingIncludes: {
-    "/api/trpc/**": [
-      "../../packages/machine-coding-content/src/problems/**/*",
-    ],
+    "/api/trpc/**": ["../../packages/machine-coding-content/src/problems/**/*"],
+    "/problems/**": ["../../packages/machine-coding-content/src/problems/**/*"],
+    "/ducklets/**": ["../../packages/machine-coding-content/src/problems/**/*"],
   },
 
   /** We already do linting and typechecking as separate tasks in CI */
